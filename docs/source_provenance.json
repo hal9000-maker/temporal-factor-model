@@ -1,59 +1,27 @@
 {
-  "experiment": "Pure temporal Transformer, train 2019-2023 / validation 2024 / test 2025 only",
-  "source_date": "2026-12-22",
-  "original_parameters": 20642,
-  "files": {
-    "common.py": {
-      "sha256": "811f16354383fcf0f211b8115aaf5b6347668801683fe1aa79aa7720f4b508f6",
-      "copy": "adapted: configured test cutoff and evaluation restricted to 2025",
-      "current_sha256": "6b84064cafc79f9034da63e69bf829ccf7c0fc71408351288753a86c3a282c3d"
-    },
-    "network.py": {
-      "sha256": "c090ab1ef0d6587823fa6a874d9bbf6559b7f7228f32358b5625c856a0841f86",
-      "copy": "identical",
-      "current_sha256": "c090ab1ef0d6587823fa6a874d9bbf6559b7f7228f32358b5625c856a0841f86"
-    },
-    "train.py": {
-      "sha256": "a5408e794b97eb43404c09847886a0eba980a1cdb1c92aec56033663a86c524c",
-      "copy": "identical",
-      "current_sha256": "a5408e794b97eb43404c09847886a0eba980a1cdb1c92aec56033663a86c524c"
-    },
-    "portfolio.py": {
-      "sha256": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a",
-      "copy": "identical",
-      "current_sha256": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a"
-    },
-    "evaluate.py": {
-      "sha256": "2c71a89a9be713f786aa683035c54fe5340e741c258a94c2b882610e70f38cae",
-      "copy": "adapted: configured test cutoff and evaluation restricted to 2025",
-      "current_sha256": "b73a02b8dd7094946e56c26a4ab7f8fc2494d9e9fcc3fd08072d3b989fef330d"
-    }
-  },
-  "portable_adapters": [
-    "src/prepare.py",
-    "run.py",
-    "examples/generate_demo.py"
+  "version": "cross_sectional_panel_v1",
+  "model_type": "CrossSectionalTransformer",
+  "parameters": 19905,
+  "previous_temporal_release": "99796285b45b497d81ced25c2ce4d8b5c6b6130d",
+  "previous_results_apply_to_current_model": false,
+  "input_shape": [
+    "stocks",
+    "32 factors + 32 missing indicators"
   ],
-  "excluded": [
-    "factor values",
-    "raw market or tick data",
-    "per-stock predictions",
-    "model weights",
-    "training caches",
-    "credentials",
-    "machine-specific paths"
-  ],
-  "delivery_test_period": [
+  "attention_tokens": "stocks at the same date",
+  "time_lookback": null,
+  "training_sampling": "daily complete panels",
+  "test_period": [
     "2025-01-01",
     "2025-12-31"
   ],
-  "test_scope_changes": [
-    "configs/model.json: test cutoff 2025-12-31",
-    "src/common.py: default split and evaluation window",
-    "src/prepare.py: discard later input rows before building arrays and stock axes",
-    "src/evaluate.py: bound predictions, label exits, execution and valuation to configured test dates",
-    "examples/generate_demo.py: synthetic calendar ends 2025-12-31",
-    "run.py and src/common.py: reject old test configurations outside 2025, including resume"
-  ],
-  "original_research_artifacts_modified": false
+  "source_sha256": {
+    "network.py": "095774ff4e70906ae1e78ea0e3820b930a6a810a10be46a8ff7ab03b5a2db9db",
+    "data.py": "287f472d60576cc5da458cea76be842746ceb504a64158a8eb4cf01f6480a1db",
+    "portfolio.py": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a",
+    "prepare.py": "3ebc0a037a30d96fc5935914af771516a65719d80948401c94d2ecc0f7e8456e",
+    "common.py": "cff13a12536cde314965c99a5bfe63a8a8514fef59c7141d284c06e8a5065370",
+    "train.py": "b63effe3d823389a71b9e2d952f5b2237eb66feb8d2275dc5c4a7fa816f01f56",
+    "evaluate.py": "598d079aeff249042968834e572793c124433f8bb92fbfc58e703247957c7ff7"
+  }
 }

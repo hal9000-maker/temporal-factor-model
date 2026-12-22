@@ -69,8 +69,6 @@
     1
   ],
   "horizon": 5,
-  "lookback": 22,
-  "minimum_coverage": 0.8,
   "embedding": 32,
   "layers": 2,
   "heads": 4,
@@ -81,7 +79,6 @@
     9002
   ],
   "torch_threads": 8,
-  "chunk_size": 256,
   "learning_rate": 0.001,
   "weight_decay": 0.0001,
   "max_epochs": 30,
@@ -108,5 +105,9 @@
   "factor_file": "../data/factors.parquet",
   "market_file": "../data/market.parquet",
   "selection_history": "Fixed 32-factor research shortlist; original factor discovery used the full historical period.",
-  "dataset_kind": "user_supplied"
+  "dataset_kind": "user_supplied",
+  "model_type": "cross_sectional_transformer",
+  "attention_axis": "stock",
+  "training_sampling": "daily",
+  "context_policy": "eligible universe with at least one observed factor; targets only mask loss"
 }

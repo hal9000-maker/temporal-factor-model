@@ -1,4 +1,4 @@
-"""Frozen experiment utilities. No graph data or graph code is used."""
+"""Frozen same-date panel utilities and date-bounded targets."""
 import os
 for _key in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS', 'MKL_NUM_THREADS',
              'NUMEXPR_NUM_THREADS', 'ARROW_NUM_THREADS', 'POLARS_MAX_THREADS'):
@@ -79,20 +79,8 @@ def preprocess(x, eligible, minimum=100):
     return result.astype(np.float32)
 
 
-def node_indices(feature, eligible, day, lookback=22, coverage=.8):
-    if day < lookback - 1:
-        return np.empty(0, np.int32)
-    finite = np.isfinite(feature[day-lookback+1:day+1])
-    good = eligible[day] & (finite[-1].mean(axis=1) >= coverage)
-    good &= finite.mean(axis=(0, 2)) >= coverage
-    return np.flatnonzero(good).astype(np.int32)
 
 
-def sequence(feature, day, nodes, lookback=22):
-    hist = np.array(feature[day-lookback+1:day+1, nodes], dtype=np.float32, copy=True).transpose(1, 0, 2)
-    missing = ~np.isfinite(hist)
-    hist[missing] = 0
-    return np.concatenate([hist, missing.astype(np.float32)], axis=-1)
 
 
 def rank_target(y):
@@ -103,7 +91,7 @@ def rank_target(y):
     return out
 
 
-def split_dates(dates, weekly, horizon=5, periods=None):
+def split_dates(dates, indices, horizon=5, periods=None):
     dates = pd.DatetimeIndex(dates)
     periods = periods or {'train': ('2019-01-01','2023-12-31'),
                           'validation': ('2024-01-01','2024-12-31'),
@@ -119,9 +107,9 @@ def split_dates(dates, weekly, horizon=5, periods=None):
     masks = {}
     for name in ('train','validation','test'):
         start,end = map(pd.Timestamp,periods[name])
-        selected = (dates[weekly] >= start) & (dates[weekly] <= end)
+        selected = (dates[indices] >= start) & (dates[indices] <= end)
         if name != 'test':
-            exits = weekly + horizon + 1
+            exits = indices + horizon + 1
             selected &= (exits < len(dates)) & (dates[np.minimum(exits, len(dates)-1)] <= end)
         masks[name] = np.flatnonzero(selected)
     return masks
