@@ -8,11 +8,11 @@ import sys
 
 ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT/'src'))
-from common import sha,write,now
+from common import sha,write,now,load_config,validate_2025_test
 
 
 def execute(run):
-    cfg=json.loads((run/'config.json').read_text())
+    cfg=load_config(run)
     if (run/'complete.json').exists():raise SystemExit('Completed run is read-only; choose a new --run directory')
     jobs=[('prepare',['prepare.py'])]+[(f'train_{seed}',['train.py','--seed',str(seed)]) for seed in cfg['seeds']]
     jobs+=[('evaluate',['evaluate.py'])]
@@ -48,6 +48,7 @@ def main():
     if run.exists() and any(run.iterdir()):raise FileExistsError('choose an empty run directory')
     run.mkdir(parents=True,exist_ok=True)
     config_path=args.config.resolve();cfg=json.loads(config_path.read_text())
+    validate_2025_test(cfg['historical_test'])
     if args.demo:
         from examples.generate_demo import generate
         factor_file,market_file=generate(run/'demo_inputs',cfg['factor_ids'])

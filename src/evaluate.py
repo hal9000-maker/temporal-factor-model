@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from common import np, pd, sha, write, load_config, verify_sources, sequence, rankic, forward_returns, summary
+from common import np, pd, sha, write, load_config, verify_sources, sequence, rankic, forward_returns, summary, evaluation_window
 from train import architecture, predict
 from network import TemporalEncoder
 from portfolio import simulate
@@ -32,10 +32,15 @@ def main(run):
     torch.set_num_threads(cfg['torch_threads']);torch.set_num_interop_threads(1)
     meta=json.loads((run/'data/manifest.json').read_text())
     dates=pd.DatetimeIndex(meta['dates']);codes=pd.Index(meta['codes'])
+    first,last,period=evaluation_window(dates,cfg['historical_test'])
+    stop=last+1
+    dates=dates[:stop]
     weekly=np.load(run/'data/weekly.npy');test=np.asarray(meta['splits']['test'])
-    features=np.load(run/'data/features.npy',mmap_mode='r')
+    test=test[(weekly[test]>=first)&(weekly[test]+1<stop)]
+    if not len(test):raise ValueError('no executable predictions inside test period')
+    features=np.load(run/'data/features.npy',mmap_mode='r')[:stop]
     candidates=np.load(run/'data/candidates.npy')
-    prices=np.load(run/'data/prices.npy');tradable=np.load(run/'data/tradable.npy')
+    prices=np.load(run/'data/prices.npy')[:stop];tradable=np.load(run/'data/tradable.npy')[:stop]
     scores={};train_rows=[]
     for seed in cfg['seeds']:
         out=run/'training'/str(seed)
@@ -72,7 +77,7 @@ def main(run):
         future=forward_returns(prices,h)
         for row,k in enumerate(test):
             day=int(weekly[k]);exit_day=day+h+1
-            if exit_day>=len(dates):continue
+            if exit_day>=stop:continue
             for name,values in scores.items():
                 p,y=values[row],future[day];good=np.isfinite(p)&np.isfinite(y)
                 r=rankic(p,y)
@@ -82,16 +87,12 @@ def main(run):
     effect=pd.DataFrame(effects);effect.to_csv(report/'weekly_ic.csv',index=False)
     ic_summary=[]
     for (name,h),a in effect.groupby(['model','horizon']):
-        for period in ('2025','2026','2025-2026'):
-            b=a if period=='2025-2026' else a[(a.date.str[:4]==period)&(a.exit_date.str[:4]==period)]
-            if not len(b):continue
-            sd=b.RankIC.std()
-            ic_summary.append(dict(model=name,horizon=int(h),period=period,weeks=len(b),mean_stocks=float(b.n.mean()),
-                 IC=float(b.IC.mean()),RankIC=float(b.RankIC.mean()),RankICIR=float(b.RankIC.mean()/sd) if sd>0 else None))
+        sd=a.RankIC.std()
+        ic_summary.append(dict(model=name,horizon=int(h),period=period,weeks=len(a),mean_stocks=float(a.n.mean()),
+             IC=float(a.IC.mean()),RankIC=float(a.RankIC.mean()),RankICIR=float(a.RankIC.mean()/sd) if sd>0 else None))
     pd.DataFrame(ic_summary).to_csv(report/'ic_summary.csv',index=False)
-    first=np.flatnonzero(dates.year==2025)[0]
     exec_days=weekly[test]+1
-    usable=exec_days<len(dates)-1
+    usable=exec_days<stop-1
     instruction=exec_days[usable]-first
     target_jobs={}
     for name,values in scores.items():
@@ -109,11 +110,8 @@ def main(run):
             frame=pd.DataFrame(result[:,ci],index=dates[first+1:],
                     columns=['ret','turnover','cash','gross','equity','blocked_orders','stale_gross'])
             frame.to_parquet(report/f'{name}_{cost}bps_returns.pqt')
-            for period in ('2025','2026','2025-2026'):
-                part=frame if period=='2025-2026' else frame.loc[frame.index.year==int(period)]
-                if not len(part):continue
-                rows.append(dict(portfolio=name,cost_bps=cost,period=period,
-                         max_stale_gross=float(part.stale_gross.max()),blocked_orders=int(part.blocked_orders.sum()),**summary(part)))
+            rows.append(dict(portfolio=name,cost_bps=cost,period=period,
+                     max_stale_gross=float(frame.stale_gross.max()),blocked_orders=int(frame.blocked_orders.sum()),**summary(frame)))
         print(f'portfolio complete {name}',flush=True)
     portfolios=pd.DataFrame(rows);portfolios.to_csv(report/'portfolio_summary.csv',index=False)
     pd.DataFrame(train_rows).to_csv(report/'training_summary.csv',index=False)
@@ -127,9 +125,9 @@ def main(run):
 
 只用每只股票过去22个交易日的32因子及缺失标记，两层Transformer、时间注意力池化和单一未来5日收益排序头。没有股票关系图或跨股票消息传递。截面仅用于每日预处理、训练损失与排序选股。
 
-2019—2023训练，2024验证并选训练轮次；2025—2026固定权重预测。按用户指定改变切分，32个因子、模型结构、3个种子和回测口径均沿上一版冻结选择；测试期结果不用于选择轮次或种子。上一版测试结果已经查看过，本版是历史切分敏感性复算。名单先前用过2023—2024筛选；因子发现还使用过全历史，因此不称全研究流程的独立未见样本外。未纳入本周仍待筛选的基本面候选。
+2019—2023训练，2024验证并选训练轮次；交付版仅在2025-01-01至2025-12-31固定权重预测和评估。32个因子、模型结构和3个种子保持既定选择；测试期结果不用于选择轮次或种子。测试结果已经查看过，名单先前用过历史数据筛选，因此不称全研究流程的独立未见样本外。
 
-主表为周末信号、下一交易日9:30—9:35 VWAP执行、5bps、前10%纯多头。2025—2026连续持仓，不按年重置现金。2026截至2026-11-09。年化收益是组合绝对收益，非多空或基准超额。0/5/10bps及Q1—Q10详见CSV。
+主表为周末信号、下一交易日9:30—9:35 VWAP执行、5bps、前10%纯多头。测试期从现金开始，估值和收益均截断至2025年内。未来5/10/20日标签必须在测试期内完整结束才计算IC；年末持仓收益只累计到测试期最后可用价格。年化收益是组合绝对收益，非多空或基准超额。0/5/10bps及Q1—Q10详见CSV。
 
 '''+ '\n'.join(table)+'''
 
@@ -149,6 +147,7 @@ Fitness=年化Sharpe×sqrt(abs(年化复合收益)/max(日均实际双边成交�
     (report/'README.md').write_text(text)
     write(report/'complete.json',dict(state='complete',config_sha256=sha(run/'config.json'),
         predictions_start=str(dates[weekly[test[0]]].date()),predictions_end=str(dates[weekly[test[-1]]].date()),
+        test_period=cfg['historical_test'],performance_end=str(dates[-1].date()),
         model_names=list(scores),portfolio_count=len(target_jobs),actual_unseen_test=False,
         files={p.name:sha(p) for p in sorted(report.iterdir()) if p.is_file()}))
     verify_sources(run)

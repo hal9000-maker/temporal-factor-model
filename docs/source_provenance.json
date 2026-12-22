@@ -1,27 +1,32 @@
 {
-  "experiment": "Pure temporal Transformer, train 2019-2023 / validation 2024 / historical test 2025-2026",
+  "experiment": "Pure temporal Transformer, train 2019-2023 / validation 2024 / test 2025 only",
   "source_date": "2026-12-22",
   "original_parameters": 20642,
   "files": {
     "common.py": {
       "sha256": "811f16354383fcf0f211b8115aaf5b6347668801683fe1aa79aa7720f4b508f6",
-      "copy": "identical"
+      "copy": "adapted: configured test cutoff and evaluation restricted to 2025",
+      "current_sha256": "6b84064cafc79f9034da63e69bf829ccf7c0fc71408351288753a86c3a282c3d"
     },
     "network.py": {
       "sha256": "c090ab1ef0d6587823fa6a874d9bbf6559b7f7228f32358b5625c856a0841f86",
-      "copy": "identical"
+      "copy": "identical",
+      "current_sha256": "c090ab1ef0d6587823fa6a874d9bbf6559b7f7228f32358b5625c856a0841f86"
     },
     "train.py": {
       "sha256": "a5408e794b97eb43404c09847886a0eba980a1cdb1c92aec56033663a86c524c",
-      "copy": "identical"
+      "copy": "identical",
+      "current_sha256": "a5408e794b97eb43404c09847886a0eba980a1cdb1c92aec56033663a86c524c"
     },
     "portfolio.py": {
       "sha256": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a",
-      "copy": "identical"
+      "copy": "identical",
+      "current_sha256": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a"
     },
     "evaluate.py": {
       "sha256": "2c71a89a9be713f786aa683035c54fe5340e741c258a94c2b882610e70f38cae",
-      "copy": "identical"
+      "copy": "adapted: configured test cutoff and evaluation restricted to 2025",
+      "current_sha256": "b73a02b8dd7094946e56c26a4ab7f8fc2494d9e9fcc3fd08072d3b989fef330d"
     }
   },
   "portable_adapters": [
@@ -37,5 +42,18 @@
     "training caches",
     "credentials",
     "machine-specific paths"
-  ]
+  ],
+  "delivery_test_period": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "test_scope_changes": [
+    "configs/model.json: test cutoff 2025-12-31",
+    "src/common.py: default split and evaluation window",
+    "src/prepare.py: discard later input rows before building arrays and stock axes",
+    "src/evaluate.py: bound predictions, label exits, execution and valuation to configured test dates",
+    "examples/generate_demo.py: synthetic calendar ends 2025-12-31",
+    "run.py and src/common.py: reject old test configurations outside 2025, including resume"
+  ],
+  "original_research_artifacts_modified": false
 }

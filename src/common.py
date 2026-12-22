@@ -32,7 +32,15 @@ def now():
 
 
 def load_config(run):
-    return json.loads((Path(run) / 'config.json').read_text())
+    config=json.loads((Path(run) / 'config.json').read_text())
+    validate_2025_test(config['historical_test'])
+    return config
+
+
+def validate_2025_test(period):
+    start,end=map(pd.Timestamp,period)
+    if start>end or start.year!=2025 or end.year!=2025:
+        raise ValueError('This delivery evaluates 2025 only; use a new run with a 2025 test configuration')
 
 
 def verify_sources(run):
@@ -99,7 +107,7 @@ def split_dates(dates, weekly, horizon=5, periods=None):
     dates = pd.DatetimeIndex(dates)
     periods = periods or {'train': ('2019-01-01','2023-12-31'),
                           'validation': ('2024-01-01','2024-12-31'),
-                          'test': ('2025-01-01','2026-11-09')}
+                          'test': ('2025-01-01','2025-12-31')}
     if set(periods) != {'train','validation','test'}:
         raise ValueError('exactly train, validation and test periods are required')
     previous_end = None
@@ -117,6 +125,19 @@ def split_dates(dates, weekly, horizon=5, periods=None):
             selected &= (exits < len(dates)) & (dates[np.minimum(exits, len(dates)-1)] <= end)
         masks[name] = np.flatnonzero(selected)
     return masks
+
+
+def evaluation_window(dates,period):
+    """Bound every prediction label and portfolio mark to the configured test dates."""
+    dates=pd.DatetimeIndex(dates)
+    if not dates.is_unique or not dates.is_monotonic_increasing:
+        raise ValueError('invalid trading calendar')
+    start,end=map(pd.Timestamp,period)
+    if start>end:raise ValueError('invalid test period')
+    positions=np.flatnonzero((dates>=start)&(dates<=end))
+    if not len(positions):raise ValueError('no market dates inside test period')
+    label=str(start.year) if start.year==end.year else f'{start.date()}_{end.date()}'
+    return int(positions[0]),int(positions[-1]),label
 
 
 def forward_returns(prices, horizon=5):

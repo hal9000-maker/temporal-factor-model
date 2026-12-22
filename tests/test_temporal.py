@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from common import np, pd, sequence, node_indices, split_dates, weekly_indices, forward_returns, preprocess, rank_target, summary
+from common import np, pd, sequence, node_indices, split_dates, weekly_indices, forward_returns, preprocess, rank_target, summary, evaluation_window, validate_2025_test
 from network import TemporalEncoder, ranking_loss
 from portfolio import simulate
 import torch
@@ -39,13 +39,14 @@ class TemporalTests(unittest.TestCase):
         self.assertTrue((dates[weekly[splits['validation']]].year==2024).all())
         self.assertTrue((dates[weekly[splits['validation']]+6]<=pd.Timestamp('2024-12-31')).all())
         self.assertTrue((dates[weekly[splits['test']]]>=pd.Timestamp('2025-01-01')).all())
+        self.assertTrue((dates[weekly[splits['test']]]<=pd.Timestamp('2025-12-31')).all())
         self.assertFalse(np.intersect1d(splits['train'],splits['validation']).size)
 
     def test_custom_periods_drive_splits(self):
         dates=pd.bdate_range('2019-01-01','2026-11-09');weekly=weekly_indices(dates)
         periods={'train':['2019-01-01','2022-12-31'],
                  'validation':['2023-01-01','2024-12-31'],
-                 'test':['2025-01-01','2026-11-09']}
+                 'test':['2025-01-01','2025-12-31']}
         before=split_dates(dates,weekly,periods=periods)
         after=split_dates(dates,weekly)
         self.assertGreater(len(after['train']),len(before['train']))
@@ -61,6 +62,31 @@ class TemporalTests(unittest.TestCase):
     def test_no_partial_last_week(self):
         dates=pd.bdate_range('2026-11-02','2026-11-09')
         np.testing.assert_array_equal(weekly_indices(dates),[4])
+
+    def test_evaluation_window_stops_before_future_year(self):
+        dates=pd.bdate_range('2024-12-20','2026-01-12')
+        first,last,period=evaluation_window(dates,['2025-01-01','2025-12-31'])
+        self.assertEqual(period,'2025')
+        self.assertTrue((dates[first:last+1].year==2025).all())
+        self.assertEqual(dates[last],pd.Timestamp('2025-12-31'))
+
+    def test_year_end_label_does_not_use_later_prices(self):
+        dates=pd.bdate_range('2025-12-01','2026-01-12')
+        prices=np.arange(1,len(dates)*2+1,dtype=float).reshape(-1,2)
+        _,last,_=evaluation_window(dates,['2025-01-01','2025-12-31'])
+        before=forward_returns(prices[:last+1],5)
+        prices[last+1:]=1e10
+        after=forward_returns(prices[:last+1],5)
+        np.testing.assert_array_equal(before,after)
+        self.assertTrue(np.isnan(after[-6:]).all())
+
+    def test_test_window_rejects_empty_calendar_slice(self):
+        with self.assertRaises(ValueError):
+            evaluation_window(pd.bdate_range('2026-01-01','2026-02-01'),['2025-01-01','2025-12-31'])
+
+    def test_old_multi_year_config_cannot_resume_as_current_delivery(self):
+        validate_2025_test(['2025-01-01','2025-12-31'])
+        with self.assertRaises(ValueError):validate_2025_test(['2025-01-01','2026-11-09'])
 
     def test_return_uses_next_day_execution(self):
         prices=np.arange(1,41,dtype=float).reshape(20,2)

@@ -6,7 +6,7 @@ import pandas as pd
 
 def generate(output,factor_ids):
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
-    dates=pd.bdate_range('2023-09-01','2026-11-09')
+    dates=pd.bdate_range('2023-09-01','2025-12-31')
     codes=pd.Index([f'SYNTH_{i:03d}' for i in range(110)])
     rng=np.random.default_rng(9000)
     factor=rng.normal(size=(len(dates),len(codes),len(factor_ids)))

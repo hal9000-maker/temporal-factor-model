@@ -26,6 +26,10 @@ def prepare(run):
     if (data/'complete.json').exists():verify_data(run);return
     data.mkdir(exist_ok=True)
     factors=read_table(cfg['factor_file']);market=read_table(cfg['market_file'])
+    # Drop all later rows before deriving the calendar, stock axes or any numeric input.
+    test_end=pd.Timestamp(cfg['historical_test'][1])
+    factors=factors.loc[factors.Date.le(test_end)].copy()
+    market=market.loc[market.Date.le(test_end)].copy()
     ids=cfg['factor_ids']
     missing=set(ids)-set(factors.columns)
     if missing:raise ValueError(f'missing factor columns: {sorted(missing)}')
