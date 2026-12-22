@@ -1,0 +1,41 @@
+{
+  "experiment": "Pure temporal Transformer, train 2019-2023 / validation 2024 / historical test 2025-2026",
+  "source_date": "2026-12-22",
+  "original_parameters": 20642,
+  "files": {
+    "common.py": {
+      "sha256": "811f16354383fcf0f211b8115aaf5b6347668801683fe1aa79aa7720f4b508f6",
+      "copy": "identical"
+    },
+    "network.py": {
+      "sha256": "c090ab1ef0d6587823fa6a874d9bbf6559b7f7228f32358b5625c856a0841f86",
+      "copy": "identical"
+    },
+    "train.py": {
+      "sha256": "a5408e794b97eb43404c09847886a0eba980a1cdb1c92aec56033663a86c524c",
+      "copy": "identical"
+    },
+    "portfolio.py": {
+      "sha256": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a",
+      "copy": "identical"
+    },
+    "evaluate.py": {
+      "sha256": "2c71a89a9be713f786aa683035c54fe5340e741c258a94c2b882610e70f38cae",
+      "copy": "identical"
+    }
+  },
+  "portable_adapters": [
+    "src/prepare.py",
+    "run.py",
+    "examples/generate_demo.py"
+  ],
+  "excluded": [
+    "factor values",
+    "raw market or tick data",
+    "per-stock predictions",
+    "model weights",
+    "training caches",
+    "credentials",
+    "machine-specific paths"
+  ]
+}

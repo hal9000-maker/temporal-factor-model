@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.*
+data/
+runs/
+*.parquet
+*.pqt
+*.npy
+*.npz
+*.pt
+*.pth
+*.log
