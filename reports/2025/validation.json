@@ -1,0 +1,32 @@
+{
+  "completed_shanghai": "2026-12-22T23:47:24.847650+08:00",
+  "experiment": "cross_sectional_transformer_20261222",
+  "test_period": [
+    "2025-01-01",
+    "2025-12-31"
+  ],
+  "config_sha256": "508c569f4e5510f045674aba85a4aa1f927dac6b551e1d4dfc5d6d3d6fc18d14",
+  "frozen_core_matches_public_source": true,
+  "evaluation_file_hashes_verified": 55,
+  "portfolio_rows_independently_recomputed": 45,
+  "ic_summary_rows_verified": 30,
+  "stocks_dates_not_uploaded": true,
+  "source_sha256": {
+    "network.py": "095774ff4e70906ae1e78ea0e3820b930a6a810a10be46a8ff7ab03b5a2db9db",
+    "data.py": "287f472d60576cc5da458cea76be842746ceb504a64158a8eb4cf01f6480a1db",
+    "portfolio.py": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a",
+    "prepare.py": "3ebc0a037a30d96fc5935914af771516a65719d80948401c94d2ecc0f7e8456e",
+    "common.py": "cff13a12536cde314965c99a5bfe63a8a8514fef59c7141d284c06e8a5065370",
+    "train.py": "b63effe3d823389a71b9e2d952f5b2237eb66feb8d2275dc5c4a7fa816f01f56",
+    "evaluate.py": "598d079aeff249042968834e572793c124433f8bb92fbfc58e703247957c7ff7"
+  },
+  "published_result_sha256": {
+    "training_log_9001.csv": "494697d7c30e3dea83d808c796da6c94b393b4beb43f1554d45731a048b2b439",
+    "training_log_9000.csv": "b4d964386f414b1fe3ffd9615dbc3077676d7ce6f88f0791c5107796685c1132",
+    "coverage_by_year.csv": "0cb3cabf2fac26cb6662328ce626f8aedbd50a2f5fc96ae3bf7cba8f421bdb6d",
+    "training_summary.csv": "1c9e0f605abe07ac2b632857a5d09e1ac031d357a7017c7d1eda2a8a9a888ca8",
+    "training_log_9002.csv": "e87f3774cc13b248591f784bebcf3749fa2ee933840fbd9f7a1a12ce1d85288f",
+    "ic_summary.csv": "20f2a18dfe4385e9156047dbcbab4bc98836452b0f66e8ddd82e00d9db32e6ad",
+    "portfolio_summary.csv": "1897ca63784dc6cf57af0a7f2e76d57d8d2904fe50ffa17a014d19548ca99344"
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "version": "cross_sectional_panel_v1",
+  "version": "cross_sectional_panel_v1_completed_20261223",
   "model_type": "CrossSectionalTransformer",
   "parameters": 19905,
   "previous_temporal_release": "99796285b45b497d81ced25c2ce4d8b5c6b6130d",
@@ -23,5 +23,11 @@
     "common.py": "cff13a12536cde314965c99a5bfe63a8a8514fef59c7141d284c06e8a5065370",
     "train.py": "b63effe3d823389a71b9e2d952f5b2237eb66feb8d2275dc5c4a7fa816f01f56",
     "evaluate.py": "598d079aeff249042968834e572793c124433f8bb92fbfc58e703247957c7ff7"
-  }
+  },
+  "formal_run_state": "complete",
+  "formal_run_completed_shanghai": "2026-12-22T23:47:24.847650+08:00",
+  "formal_config_sha256": "508c569f4e5510f045674aba85a4aa1f927dac6b551e1d4dfc5d6d3d6fc18d14",
+  "result_validation": "reports/2025/validation.json",
+  "published_results_are_aggregates": true,
+  "real_data_and_weights_included": false
 }

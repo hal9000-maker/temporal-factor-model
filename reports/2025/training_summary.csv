@@ -1,0 +1,4 @@
+state,seed,best_epoch,best_validation_rankic,epochs,hit_epoch_cap,train_dates,validation_dates,parameters,seconds
+complete,9000,4,0.0946634733060871,9,False,1208,236,19905,8946.43
+complete,9001,6,0.097568287520817,11,False,1208,236,19905,11055.99
+complete,9002,3,0.091760433431509,8,False,1208,236,19905,8075.3
