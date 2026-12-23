@@ -2,6 +2,8 @@
 
 当前版本直接对同一交易日的股票池因子面板训练。**股票是token，Attention在股票维度计算；不输入22天历史序列，不使用时间位置编码或时间池化。**
 
+旧的时序Transformer＋GraphSAGE三任务模型已独立放在[`complex_graph_model/`](complex_graph_model/)，包含核心代码、原生面板数据格式、演示与2025聚合结果；与本页根目录截面模型分别运行。
+
 ```text
 日期t的合格universe股票 × 32因子
  → 当日截面缩尾/ZScore＋缺失标记 → [N_t,64]

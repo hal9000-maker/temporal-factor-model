@@ -1,0 +1,39 @@
+{
+  "unit_property_tests_passed": 10,
+  "synthetic_demo": {
+    "stocks": 110,
+    "factors": 32,
+    "variants": [
+      "graph",
+      "self_only"
+    ],
+    "seeds": [
+      9000
+    ],
+    "epochs_per_fit": 1,
+    "complete": true,
+    "portfolio_rows": 78,
+    "independent_graph_labels_verified": true,
+    "cash_and_gross_limits_verified": true,
+    "test_years": [
+      2025
+    ]
+  },
+  "formal_portfolio_rows_recomputed": 93,
+  "formal_training_fits_verified": 6,
+  "exact_frozen_source_files": [
+    "data.py",
+    "legacy_network.py",
+    "portfolio.py",
+    "base_prepare.py",
+    "prepare.py",
+    "train.py",
+    "legacy_mechanics.py",
+    "evaluate.py",
+    "audit.py",
+    "model.py"
+  ],
+  "common_functions_ast_identical": true,
+  "configuration_excludes_server_paths": true,
+  "real_data_and_weights_uploaded": false
+}

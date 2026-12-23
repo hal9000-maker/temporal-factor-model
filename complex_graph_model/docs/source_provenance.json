@@ -1,0 +1,41 @@
+{
+  "experiment": "graphsage32_20261222",
+  "completed_shanghai": "2026-12-22T15:56:40.900158+08:00",
+  "formal_config_sha256": "ea10d739490907f84c322ccf96f25720c56bf41b3567e80d6bcfe45150be5ba3",
+  "formal_source_sha256": {
+    "data.py": "4ca912f3a5e11305a094fdc27fd1ad35ffd442b7c8377683f95a7b2b0b86306e",
+    "legacy_network.py": "608358eb0cc5bfc22cf2b9b861e9cd0f7fafe9e3301836c67c1d29d5f9cc87a5",
+    "portfolio.py": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a",
+    "base_prepare.py": "7f5c9be3e948065111f81f245ad3613ae1a719ed57bb0281dde88bb683961c32",
+    "prepare.py": "0d906cbca6ba70ac9812b2df0f4af33a5542a96ffc93633d239c7d3d14e46e4b",
+    "common.py": "bd527cb3767a8cddc0b27e10765436fee6fb33a5b361a805ad6eaa9a961fec31",
+    "runner.py": "f7155e20f44197ce141f3d5406ff4c2aefe7ded8d02758534c49eb91bc73f29a",
+    "train.py": "de0c7051eee20772f7a4434bfaae15534fdb52b79b782a791055dea60849fe2e",
+    "legacy_mechanics.py": "d41b7f37d90a32675327fea245a9d8d70044c69b67c0582a9050f3e7d73519ff",
+    "evaluate.py": "c708eee0ed1517b8668e90b89dd50245dbeefe9760ad06dbb9ccafab732b9aea",
+    "audit.py": "b6b9e9d1741e56b4836148c3249da7c083db15a371b982d78f96041948ad3186",
+    "model.py": "e2d55e67ca82ba793cabe117121da62aedcc8b33ae7ef531e7d3a7e35207d187"
+  },
+  "public_source_sha256": {
+    "data.py": "4ca912f3a5e11305a094fdc27fd1ad35ffd442b7c8377683f95a7b2b0b86306e",
+    "legacy_network.py": "608358eb0cc5bfc22cf2b9b861e9cd0f7fafe9e3301836c67c1d29d5f9cc87a5",
+    "portfolio.py": "01fcdb051b26be5d488036d27bf2a58f6034c0e2a4707823291dc13ddb82604a",
+    "base_prepare.py": "7f5c9be3e948065111f81f245ad3613ae1a719ed57bb0281dde88bb683961c32",
+    "prepare.py": "0d906cbca6ba70ac9812b2df0f4af33a5542a96ffc93633d239c7d3d14e46e4b",
+    "common.py": "fa90f2e76d4308beca670e1bc45f872b26497a771f246ac8783f3d3f0007def1",
+    "train.py": "de0c7051eee20772f7a4434bfaae15534fdb52b79b782a791055dea60849fe2e",
+    "legacy_mechanics.py": "d41b7f37d90a32675327fea245a9d8d70044c69b67c0582a9050f3e7d73519ff",
+    "evaluate.py": "c708eee0ed1517b8668e90b89dd50245dbeefe9760ad06dbb9ccafab732b9aea",
+    "audit.py": "b6b9e9d1741e56b4836148c3249da7c083db15a371b982d78f96041948ad3186",
+    "model.py": "e2d55e67ca82ba793cabe117121da62aedcc8b33ae7ef531e7d3a7e35207d187"
+  },
+  "changes": [
+    "common.py docstring only; functions unchanged",
+    "server-only runner.py omitted; portable run.py added",
+    "configuration paths replaced with user-supplied input paths; private lineage/credentials not included"
+  ],
+  "formal_results": "reports/2025/",
+  "weights_and_real_data_included": false,
+  "pure_temporal_reference": "Formal reports include a frozen older temporal-model baseline; it is optional and absent from a fresh portable demo.",
+  "note": "The factor/market reader uses the original native panel schema, not the root cross-sectional model long-table schema."
+}
